@@ -54,15 +54,20 @@ function ReopenTab() {
 
 function TopPage() {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (tabs.length === 0 || !tabs[0].id) return;
-
+    let url = tabs[0].url;
+    if (
+      tabs.length === 0 ||
+      !tabs[0].id ||
+      (url &&
+        (url.startsWith("chrome://") ||
+          url.startsWith("edge://") ||
+          url.startsWith("about:")))
+    )
+      return;
     chrome.scripting.executeScript({
       target: { tabId: tabs[0].id },
       func: () => {
-        history.scrollRestoration = "manual";
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }, 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       },
     });
   });
@@ -70,7 +75,16 @@ function TopPage() {
 
 function BottomPage() {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (tabs.length === 0 || !tabs[0].id) return;
+    let url = tabs[0].url;
+    if (
+      tabs.length === 0 ||
+      !tabs[0].id ||
+      (url &&
+        (url.startsWith("chrome://") ||
+          url.startsWith("edge://") ||
+          url.startsWith("about:")))
+    )
+      return;
 
     chrome.scripting.executeScript({
       target: { tabId: tabs[0].id },
@@ -87,14 +101,24 @@ function BottomPage() {
 function ViewSource() {
   chrome.tabs.query({ currentWindow: true }, function (tabs) {
     let activeTabIndex = tabs.findIndex((tab) => tab.active);
-    const viewSourceUrl = "view-source:" + tabs[activeTabIndex].url;
+    let url = tabs[activeTabIndex].url;
+    const viewSourceUrl = "view-source:" + url;
     chrome.tabs.create({ url: viewSourceUrl });
   });
 }
 
 function SelectAll() {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (tabs.length === 0 || !tabs[0].id) return;
+    let url = tabs[0].url;
+    if (
+      tabs.length === 0 ||
+      !tabs[0].id ||
+      (url &&
+        (url.startsWith("chrome://") ||
+          url.startsWith("edge://") ||
+          url.startsWith("about:")))
+    )
+      return;
     chrome.scripting.executeScript({
       target: { tabId: tabs[0].id },
       func: () => {
