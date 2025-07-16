@@ -1,0 +1,16 @@
+{
+  "name": "Shortcut Sidebar",
+  "description": "Access a variety of keyboard shortcuts from a sidebar. Ideal for tablet mode users.",
+  "version": "1.0",
+  "permissions": ["tabs", "storage","activeTab","sessions","scripting","sidePanel"],
+  "manifest_version": 3,
+  "action": {
+    "default_title": "Perform Action"
+  },
+  "background": {
+    "service_worker": "dist/background.js"
+  },
+  "side_panel":{
+    "default_path": "index.html"
+  }
+}
