@@ -6,7 +6,7 @@ import VerticalButtons from "./components/VerticalButtons";
 function App() {
   return (
     <>
-      <div>
+      <div className="h-screen dark:bg-neutral-700">
         <Button onClick={NewTab}>New Tab</Button>
         <Button onClick={NewWindow}>New Window</Button>
         <SideButtons left={LeftTab} right={RightTab}>
