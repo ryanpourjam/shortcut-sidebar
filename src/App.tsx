@@ -6,18 +6,38 @@ import VerticalButtons from "./components/VerticalButtons";
 function App() {
   return (
     <>
-      <div className="h-screen dark:bg-neutral-700">
-        <Button onClick={NewTab}>New Tab</Button>
-        <Button onClick={NewWindow}>New Window</Button>
-        <SideButtons left={LeftTab} right={RightTab}>
-          Cycle Tabs
-        </SideButtons>
-        <VerticalButtons top={TopPage} down={BottomPage}>
-          Scroll To
-        </VerticalButtons>
-        <Button onClick={ReopenTab}>Reopen Tab</Button>
-        <Button onClick={SelectAll}>Select All</Button>
-        <Button onClick={ViewSource}>View Source</Button>
+      <div className="min-h-150 flex flex-col pb-4 pt-2 h-screen dark:bg-neutral-700">
+        <div className="flex-1 min-h-0 flex flex-col">
+          <Button onClick={NewTab}>New Tab</Button>
+        </div>
+        <div className="flex-1 min-h-0 flex flex-col">
+          <Button onClick={NewWindow}>New Window</Button>
+        </div>
+        <div className="[flex:1.5] min-h-0 flex flex-col">
+          <SideButtons
+            left={() => CycleTabs("left")}
+            right={() => CycleTabs("right")}
+          >
+            Cycle Tabs
+          </SideButtons>
+        </div>
+        <div className="[flex:1.7] min-h-0 flex flex-col mb-3 pt-2">
+          <VerticalButtons
+            top={() => ScrollPage("top")}
+            down={() => ScrollPage("bottom")}
+          >
+            Scroll To
+          </VerticalButtons>
+        </div>
+        <div className="flex-1 min-h-0 flex flex-col">
+          <Button onClick={ReopenTab}>Reopen Tab</Button>
+        </div>
+        <div className="flex-1 min-h-0 flex flex-col">
+          <Button onClick={SelectAll}>Select All</Button>
+        </div>
+        <div className="flex-1 min-h-0 flex flex-col">
+          <Button onClick={ViewSource}>View Source</Button>
+        </div>
       </div>
     </>
   );
@@ -31,20 +51,16 @@ function NewWindow() {
   chrome.windows.create({});
 }
 
-function RightTab() {
+function CycleTabs(direction = "right") {
   chrome.tabs.query({ currentWindow: true }, function (tabs) {
-    let nextTab = tabs[(tabs.findIndex((tab) => tab.active) + 1) % tabs.length];
+    const nextTab =
+      direction === "right"
+        ? tabs[(tabs.findIndex((tab) => tab.active) + 1) % tabs.length]
+        : tabs[
+            (tabs.findIndex((tab) => tab.active) - 1 + tabs.length) %
+              tabs.length
+          ];
     chrome.tabs.update(nextTab.id, { active: true });
-  });
-}
-
-function LeftTab() {
-  chrome.tabs.query({ currentWindow: true }, function (tabs) {
-    let lastTab =
-      tabs[
-        (tabs.findIndex((tab) => tab.active) - 1 + tabs.length) % tabs.length
-      ];
-    chrome.tabs.update(lastTab.id, { active: true });
   });
 }
 
@@ -52,28 +68,7 @@ function ReopenTab() {
   chrome.sessions.restore();
 }
 
-function TopPage() {
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    let url = tabs[0].url;
-    if (
-      tabs.length === 0 ||
-      !tabs[0].id ||
-      (url &&
-        (url.startsWith("chrome://") ||
-          url.startsWith("edge://") ||
-          url.startsWith("about:")))
-    )
-      return;
-    chrome.scripting.executeScript({
-      target: { tabId: tabs[0].id },
-      func: () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      },
-    });
-  });
-}
-
-function BottomPage() {
+function ScrollPage(position = "bottom") {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     let url = tabs[0].url;
     if (
@@ -88,28 +83,61 @@ function BottomPage() {
 
     chrome.scripting.executeScript({
       target: { tabId: tabs[0].id },
-      func: () => {
-        window.scrollTo({
-          top: document.body.scrollHeight,
-          behavior: "smooth",
-        });
+      func: (position) => {
+        function findScrollableContainer(
+          element: HTMLElement | null = document.activeElement as HTMLElement
+        ): HTMLElement | Window {
+          while (element) {
+            const overflowY = getComputedStyle(element).overflowY;
+            if (
+              (overflowY === "auto" || overflowY === "scroll") &&
+              element.scrollHeight > element.clientHeight
+            ) {
+              return element;
+            }
+            element = element.parentElement;
+          }
+          return window;
+        }
+        const scrollContainer = findScrollableContainer();
+
+        if (scrollContainer instanceof HTMLElement) {
+          const scrollValue =
+            position === "bottom" ? scrollContainer.scrollHeight : 0;
+
+          scrollContainer.scrollTo({
+            top: scrollValue,
+            behavior: "smooth",
+          });
+        } else {
+          const scrollValue =
+            position === "bottom"
+              ? Math.max(
+                  document.body.scrollHeight,
+                  document.documentElement.scrollHeight
+                )
+              : 0;
+          window.scrollTo({
+            top: scrollValue,
+            behavior: "smooth",
+          });
+        }
       },
+      args: [position],
     });
   });
 }
 
 function ViewSource() {
-  chrome.tabs.query({ currentWindow: true }, function (tabs) {
-    let activeTabIndex = tabs.findIndex((tab) => tab.active);
-    let url = tabs[activeTabIndex].url;
-    const viewSourceUrl = "view-source:" + url;
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    const viewSourceUrl = "view-source:" + tabs[0].url;
     chrome.tabs.create({ url: viewSourceUrl });
   });
 }
 
 function SelectAll() {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    let url = tabs[0].url;
+    const url = tabs[0].url;
     if (
       tabs.length === 0 ||
       !tabs[0].id ||
