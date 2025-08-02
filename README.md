@@ -1,69 +1,116 @@
-# React + TypeScript + Vite
+# Shortcut Sidebar
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<p>
+<img src = src/assets/icons/icon128.png>
+</p>
+A Chrome extension that uses a sidebar to provide quick access to essential keyboard shortcuts, including tab cycling, select all, view source, and more. No need to access a keyboard or memorize hotkeys. Ideal for tablet mode users.
 
-Currently, two official plugins are available:
+## Screenshots
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+<p>
+<img src = "src/assets/screenshots/light-mode.png", width=700>
+<br>
+<em>Light mode</em>
+</p>
+<p>
+<img src = "src/assets/screenshots/dark-mode.png", width=700>
+<br>
+<em>Dark mode</em>
+</p>
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Features
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Tab Navigation**: Instantly cycle between open tabs with a visual interface.
+- **Dark/Light Mode Support**: Automatically activated based on browser preferences.
+- **Persistent Sidebar**: Remains open across tabs for uninterrupted usage no matter which shortcut is used.
+- **Toggleable**: Open and close the sidebar as needed by clicking the extension icon.
+- **Works on Any Site**: Uses appropriate permissions to inject functionality globally.
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Tech Stack
+
+| Tool             | Purpose                       |
+| ---------------- | ----------------------------- |
+| **TypeScript**   | Type-safe Javascript          |
+| **React**        | Modular UI components         |
+| **Tailwind CSS** | Modern, utility-first styling |
+| **Vite**         | Bundling tool                 |
+| **Chrome APIs**  | Browser/Tab control           |
+
+---
+
+## Installation
+
+### For Users
+
+Download from Chrome Store:
+
+### For Developers
+
+1. Clone this repository:
+
+```bash
+git clone
+cd shortcut-sidebar
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. Install dependencies:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
+
+3. Build the extension:
+
+```bash
+npm run build
+```
+
+4. Open Chrome and navigate to `chrome://extensions/`
+
+5. Enable "Developer mode" in the top right corner
+
+6. Click "Load unpacked" and select the `dist` folder
+
+## Permissions
+
+This extension requires the following permissions:
+
+- **`tabs`**: Query browser tabs. Used by most of the shortcuts.
+- **`scripting`**: Perform shortcuts like scrolling and selecting content.
+- **`sidePanel`**: Unlock sidepanel functionality.
+- **`sessions`**: Reopen closed tab.
+- **`<all_urls>`**: Due to the nature of the extension, activeTab is not sufficient to perform shortcuts using a sidebar.
+
+## Project Structure
+
+```
+shortcut-sidebar/
+├── src/
+│   ├── assets/                # Extension icons and screenshots
+│   ├── components/            # React buttons
+│   ├── App.tsx                # Sidebar UI
+│   ├── App.css                # Sidebar styles
+│   ├── background.ts          # Background script
+│   ├── main.tsx               # React entry point
+│   └── vite-env.d.ts          # Type definitions
+├── eslint.config.js           # Code linting
+├── index.html                 # Sidebar HTML
+├── manifest.json              # Extension configuration
+├── package-lock.json          # Locks dependencies
+├── package.json               # Dependencies and scripts
+├── tsconfig.app.json          # Extended Typescript configuration
+├── tsconfig.json              # Base Typescript configuration
+├── tsconfig.node.json         # Extended Typescript configuration
+├── vite.config.ts             # Vite configuration
+└── README.md
+```
+
+## Privacy Policy
+
+This extension does not collect/store personal information. No data is shared with third parties.
+
+All permissions are used strictly to perform what is expected.
