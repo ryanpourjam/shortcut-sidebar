@@ -46,7 +46,7 @@ A Chrome extension that uses a sidebar to provide quick access to essential keyb
 
 ### For Users
 
-Download from Chrome Store:
+Download from Chrome Store: https://chromewebstore.google.com/detail/shortcut-sidebar/jjnojhichfmoaiapfcmgoadbaimhclai
 
 ### For Developers
 
@@ -79,7 +79,6 @@ npm run build
 
 This extension requires the following permissions:
 
-- **`tabs`**: Query browser tabs. Used by most of the shortcuts.
 - **`scripting`**: Perform shortcuts like scrolling and selecting content.
 - **`sidePanel`**: Unlock sidepanel functionality.
 - **`sessions`**: Reopen closed tab.
